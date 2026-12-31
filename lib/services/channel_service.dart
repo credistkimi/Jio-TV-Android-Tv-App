@@ -20,6 +20,7 @@ class ChannelService extends ChangeNotifier {
   bool _showPremiumChannels = false;
 
   // EPG Cache: Map<channelId_dayOffset, List<Program>>
+  DateTime? _epgDay;
   final Map<String, List<Program>> _epgCache = {};
 
   ChannelService(this._apiService, this._storageService, [StreamProxyService? proxyService]) {
@@ -73,12 +74,6 @@ class ChannelService extends ChangeNotifier {
         }
       }
       return grouped;
-    }
-
-    // 2. High-priority Free Channels row
-    final freeList = channelsList.where((c) => !c.isPremium).take(20).toList();
-    if (freeList.isNotEmpty) {
-      grouped['Free Channels'] = freeList;
     }
 
     // 3. Premium Channels row (when enabled or browsing)
@@ -320,12 +315,18 @@ class ChannelService extends ChangeNotifier {
   }
 
   Future<List<Program>> getEpgForChannel(String channelId, {int dayOffset = 0}) async {
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    if (_epgDay != day) {
+      _epgCache.clear();
+      _epgDay = day;
+    }
     final cacheKey = '${channelId}_$dayOffset';
     if (_epgCache.containsKey(cacheKey)) {
       return _epgCache[cacheKey]!;
     }
     final epg = await _apiService.fetchChannelEpg(channelId: channelId, dayOffset: dayOffset);
-    _epgCache[cacheKey] = epg;
+    if (_epgDay == day && epg.isNotEmpty) _epgCache[cacheKey] = epg;
     return epg;
   }
 
@@ -353,7 +354,7 @@ class ChannelService extends ChangeNotifier {
         endTime: program.endTime,
       );
       if (resolved != null && resolved.isNotEmpty) {
-        debugPrint('✅ [ChannelService] Catchup stream successfully resolved: $resolved');
+        debugPrint('[ChannelService] Stream resolved');
         return _streamProxyService.buildPlayableUrl(
           rawMasterUrl: resolved,
           channelId: channel.channelId,
@@ -371,9 +372,12 @@ class ChannelService extends ChangeNotifier {
         uniqueId: uniqueId,
       );
       if (resolved != null && resolved.isNotEmpty) {
-        debugPrint('✅ [ChannelService] Live stream successfully resolved: $resolved');
+        debugPrint('[ChannelService] Stream resolved');
         return _streamProxyService.buildPlayableUrl(
           rawMasterUrl: resolved,
+          renew:()=>_apiService.getPlaybackUrl(channelId:channel.channelId,
+            accessToken:_storageService.getAccessToken(),ssoToken:_storageService.getSsoToken(),
+            crmId:_storageService.getCrmId(),uniqueId:_storageService.getUniqueId()),
           channelId: channel.channelId,
         );
       }

@@ -9,6 +9,7 @@ abstract class StreamProxy {
 
   String buildPlayableUrl({
     required String rawMasterUrl,
+    Future<String?> Function()? renew,
     required String channelId,
   });
 }

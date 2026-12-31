@@ -47,8 +47,18 @@ class MainActivity : FlutterActivity() {
         handleIntent(intent)
     }
 
+    private var playback: TvPlayback? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        playback?.release()
+        playback = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        TvUpdates(this, flutterEngine)
+        playback = TvPlayback(applicationContext, flutterEngine)
 
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_FIRE_TV_EPG).apply {
             setMethodCallHandler { call, result ->

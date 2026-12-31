@@ -1,3 +1,5 @@
+import 'live_session.dart';
+import 'dart:math';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,7 +28,8 @@ class StreamProxyIO implements StreamProxy {
     ..connectionTimeout = const Duration(seconds: 10);
 
   // In-memory cache for recent tokens
-  final Map<String, String> _hdneaCache = {};
+  final _sessions = <String, LiveSession>{};
+  final _random = Random.secure();
 
   StreamProxyIO(this._storageService);
 
@@ -34,18 +37,24 @@ class StreamProxyIO implements StreamProxy {
   bool get isRunning => _server != null;
 
   @override
-  String? get baseUrl => _server != null ? 'http://127.0.0.1:${_server!.port}' : null;
+  String? get baseUrl =>
+      _server != null ? 'http://127.0.0.1:${_server!.port}' : null;
 
   @override
   Future<void> start() async {
     if (_server != null) return;
     try {
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      debugPrint('==================== [StreamProxyIO] Proxy Started ====================');
+      debugPrint(
+        '==================== [StreamProxyIO] Proxy Started ====================',
+      );
       debugPrint('Local Proxy listening on: $baseUrl');
-      _server!.listen(_handleRequest, onError: (e) {
-        debugPrint('❌ [StreamProxyIO] Server error: $e');
-      });
+      _server!.listen(
+        _handleRequest,
+        onError: (e) {
+          debugPrint('❌ [StreamProxyIO] Server error: $e');
+        },
+      );
     } catch (e) {
       debugPrint('❌ [StreamProxyIO] Failed to bind local server: $e');
     }
@@ -55,27 +64,23 @@ class StreamProxyIO implements StreamProxy {
   Future<void> stop() async {
     await _server?.close(force: true);
     _server = null;
-    _hdneaCache.clear();
+    _sessions.clear();
     debugPrint('🛑 [StreamProxyIO] Local Proxy Stopped');
   }
 
   @override
   String buildPlayableUrl({
     required String rawMasterUrl,
+    Future<String?> Function()? renew,
     required String channelId,
   }) {
     if (!isRunning || rawMasterUrl.isEmpty) {
       return rawMasterUrl;
     }
-    // Extract and cache any incoming hdnea token
-    final uri = Uri.tryParse(rawMasterUrl);
-    final token = uri?.queryParameters['__hdnea__'] ?? uri?.queryParameters['hdnea'];
-    if (token != null && token.isNotEmpty) {
-      _hdneaCache[channelId] = token;
-    }
-
-    final encodedUrl = Uri.encodeComponent(rawMasterUrl);
-    return '$baseUrl/live.m3u8?channelId=$channelId&url=$encodedUrl';
+    final id = base64Url.encode(List.generate(18, (_) => _random.nextInt(256)));
+    if (_sessions.length >= 32) _sessions.remove(_sessions.keys.first);
+    _sessions[id] = LiveSession(Uri.parse(rawMasterUrl), renew);
+    return '$baseUrl/live.m3u8?channelId=$channelId&session=$id';
   }
 
   Future<void> _handleRequest(HttpRequest request) async {
@@ -91,6 +96,13 @@ class StreamProxyIO implements StreamProxy {
       return;
     }
 
+    final session = _sessions[request.uri.queryParameters['session']];
+    if (session == null) {
+      response.statusCode = HttpStatus.gone;
+      await response.close();
+      return;
+    }
+    unawaited(session.refreshIfNeeded(DateTime.now()));
     final path = request.uri.path;
     try {
       if (path == '/live.m3u8') {
@@ -119,23 +131,10 @@ class StreamProxyIO implements StreamProxy {
   /// 1. Handle Master Playlist
   Future<void> _handleMasterPlaylist(HttpRequest request) async {
     final channelId = request.uri.queryParameters['channelId'] ?? '';
-    final targetUrl = request.uri.queryParameters['url'] ?? '';
-
-    if (targetUrl.isEmpty) {
-      request.response.statusCode = HttpStatus.badRequest;
-      await request.response.close();
-      return;
-    }
-
-    final targetUri = Uri.parse(targetUrl);
-    final hdnea = targetUri.queryParameters['__hdnea__'] ??
-        targetUri.queryParameters['hdnea'] ??
-        _hdneaCache[channelId] ??
-        '';
-
-    if (hdnea.isNotEmpty) {
-      _hdneaCache[channelId] = hdnea;
-    }
+    final sessionId = request.uri.queryParameters['session']!;
+    final session = _sessions[sessionId]!;
+    final targetUri = session.master;
+    final hdnea = session.token;
 
     final clientReq = await _client.getUrl(targetUri);
     clientReq.headers.set('User-Agent', TvApiConstants.userAgentExoPlayer);
@@ -152,31 +151,33 @@ class StreamProxyIO implements StreamProxy {
     }
 
     final body = await utf8.decoder.bind(clientResp).join();
-    final lines = body.split('\n');
-    final rewritten = <String>[];
-
-    for (var line in lines) {
-      final trimmed = line.trim();
-      if (trimmed.isEmpty) {
-        rewritten.add(line);
-        continue;
-      }
-      if (trimmed.startsWith('#')) {
-        rewritten.add(line);
-        continue;
-      }
-
-      // This is a variant playlist URL line
-      final resolvedUri = targetUri.resolve(trimmed);
-      final encodedResolved = Uri.encodeComponent(resolvedUri.toString());
-      final proxyVariantUrl =
-          '$baseUrl/variant.m3u8?channelId=$channelId&hdnea=${Uri.encodeComponent(hdnea)}&url=$encodedResolved';
-      rewritten.add(proxyVariantUrl);
+    if (body.contains('#EXTINF:') && !body.contains('#EXT-X-STREAM-INF:')) {
+      await _writeMediaPlaylist(request, targetUri, body);
+      return;
+    }
+    String variant(String raw) {
+      final url = Uri.encodeComponent(targetUri.resolve(raw).toString());
+      return '$baseUrl/variant.m3u8?channelId=$channelId&session=$sessionId&url=$url';
     }
 
+    final rewritten = body.split('\n').map((line) {
+      final trimmed = line.trim();
+      if (trimmed.startsWith('#EXT-X-MEDIA:')) {
+        return line.replaceFirstMapped(
+          RegExp(r'URI="([^"]+)"'),
+          (m) => 'URI="${variant(m[1]!)}"',
+        );
+      }
+      return trimmed.isEmpty || trimmed.startsWith('#')
+          ? line
+          : variant(trimmed);
+    });
     final output = rewritten.join('\n');
     request.response.statusCode = HttpStatus.ok;
-    request.response.headers.set('Content-Type', 'application/vnd.apple.mpegurl');
+    request.response.headers.set(
+      'Content-Type',
+      'application/vnd.apple.mpegurl',
+    );
     request.response.headers.set('Cache-Control', 'no-cache');
     request.response.write(output);
     await request.response.close();
@@ -184,9 +185,9 @@ class StreamProxyIO implements StreamProxy {
 
   /// 2. Handle Variant (Child) Playlist
   Future<void> _handleVariantPlaylist(HttpRequest request) async {
-    final channelId = request.uri.queryParameters['channelId'] ?? '';
     final targetUrl = request.uri.queryParameters['url'] ?? '';
-    final hdnea = request.uri.queryParameters['hdnea'] ?? _hdneaCache[channelId] ?? '';
+    final sessionId = request.uri.queryParameters['session']!;
+    final hdnea = _sessions[sessionId]!.token;
 
     if (targetUrl.isEmpty) {
       request.response.statusCode = HttpStatus.badRequest;
@@ -210,6 +211,16 @@ class StreamProxyIO implements StreamProxy {
     }
 
     final body = await utf8.decoder.bind(clientResp).join();
+    await _writeMediaPlaylist(request, targetUri, body);
+  }
+
+  Future<void> _writeMediaPlaylist(
+    HttpRequest request,
+    Uri targetUri,
+    String body,
+  ) async {
+    final channelId = request.uri.queryParameters['channelId'] ?? '';
+    final sessionId = request.uri.queryParameters['session']!;
     final lines = body.split('\n');
     final rewritten = <String>[];
 
@@ -231,7 +242,7 @@ class StreamProxyIO implements StreamProxy {
         final resolvedKeyUri = targetUri.resolve(rawKeyUrl);
         final encodedKeyUrl = Uri.encodeComponent(resolvedKeyUri.toString());
         final proxyKeyUrl =
-            '$baseUrl/key?channelId=$channelId&hdnea=${Uri.encodeComponent(hdnea)}&url=$encodedKeyUrl';
+            '$baseUrl/key?channelId=$channelId&session=$sessionId&url=$encodedKeyUrl';
         rewritten.add('#EXT-X-KEY:METHOD=$method,URI="$proxyKeyUrl"$rest');
         continue;
       }
@@ -245,13 +256,16 @@ class StreamProxyIO implements StreamProxy {
       final resolvedSegUri = targetUri.resolve(trimmed);
       final encodedSegUrl = Uri.encodeComponent(resolvedSegUri.toString());
       final proxySegUrl =
-          '$baseUrl/ts?channelId=$channelId&hdnea=${Uri.encodeComponent(hdnea)}&url=$encodedSegUrl';
+          '$baseUrl/ts?channelId=$channelId&session=$sessionId&url=$encodedSegUrl';
       rewritten.add(proxySegUrl);
     }
 
     final output = rewritten.join('\n');
     request.response.statusCode = HttpStatus.ok;
-    request.response.headers.set('Content-Type', 'application/vnd.apple.mpegurl');
+    request.response.headers.set(
+      'Content-Type',
+      'application/vnd.apple.mpegurl',
+    );
     request.response.headers.set('Cache-Control', 'no-cache');
     request.response.write(output);
     await request.response.close();
@@ -263,7 +277,8 @@ class StreamProxyIO implements StreamProxy {
   Future<void> _handleKeyRequest(HttpRequest request) async {
     final channelId = request.uri.queryParameters['channelId'] ?? '';
     final targetUrl = request.uri.queryParameters['url'] ?? '';
-    final hdnea = request.uri.queryParameters['hdnea'] ?? _hdneaCache[channelId] ?? '';
+    final sessionId = request.uri.queryParameters['session']!;
+    final hdnea = _sessions[sessionId]!.token;
 
     if (targetUrl.isEmpty) {
       request.response.statusCode = HttpStatus.badRequest;
@@ -275,8 +290,9 @@ class StreamProxyIO implements StreamProxy {
     final uniqueId = _storageService.getUniqueId();
     final crmId = _storageService.getCrmId();
 
-    debugPrint('🔑 [StreamProxyIO] Proxying AES-128 key request for Channel $channelId');
-    debugPrint('🔑 [StreamProxyIO] Upstream Key URL: $targetUrl');
+    debugPrint(
+      '🔑 [StreamProxyIO] Proxying AES-128 key request for Channel $channelId',
+    );
 
     final targetUri = Uri.parse(targetUrl);
     final clientReq = await _client.getUrl(targetUri);
@@ -314,7 +330,9 @@ class StreamProxyIO implements StreamProxy {
     clientReq.headers.removeAll('Referer');
 
     final clientResp = await clientReq.close();
-    debugPrint('🔑 [StreamProxyIO] Key response status code: ${clientResp.statusCode}');
+    debugPrint(
+      '🔑 [StreamProxyIO] Key response status code: ${clientResp.statusCode}',
+    );
 
     if (clientResp.statusCode != HttpStatus.ok) {
       request.response.statusCode = clientResp.statusCode;
@@ -330,9 +348,9 @@ class StreamProxyIO implements StreamProxy {
 
   /// 4. Handle Media Segment (.ts / .aac) Request
   Future<void> _handleSegmentRequest(HttpRequest request) async {
-    final channelId = request.uri.queryParameters['channelId'] ?? '';
     final targetUrl = request.uri.queryParameters['url'] ?? '';
-    final hdnea = request.uri.queryParameters['hdnea'] ?? _hdneaCache[channelId] ?? '';
+    final sessionId = request.uri.queryParameters['session']!;
+    final hdnea = _sessions[sessionId]!.token;
 
     if (targetUrl.isEmpty) {
       request.response.statusCode = HttpStatus.badRequest;

@@ -1,3 +1,4 @@
+import '../services/tv_updates.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../services/channel_service.dart';
@@ -234,7 +235,7 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF100E0C),
+      backgroundColor: const Color(0xFF090C12),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -250,21 +251,21 @@ class _AccountScreenState extends State<AccountScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD48B28).withValues(alpha: 0.2),
+                    color: const Color(0xFF82A6FF).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFD48B28).withValues(alpha: 0.5)),
+                    border: Border.all(color: const Color(0xFF82A6FF).withValues(alpha: 0.5)),
                   ),
                   child: Row(
                     children: [
                       const HugeIcon(
                         icon: HugeIcons.strokeRoundedSparkles,
-                        color: Color(0xFFFFB300),
+                        color: Color(0xFF82A6FF),
                         size: 16,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         _statusBanner!,
-                        style: const TextStyle(fontSize: 13, color: Color(0xFFFFD54F), fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontSize: 13, color: Color(0xFF82A6FF), fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -287,7 +288,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             autofocus: false,
                             onPressed: widget.onBack,
                             borderRadius: BorderRadius.circular(24),
-                            backgroundColor: const Color(0xFF231D18),
+                            backgroundColor: const Color(0xFF202634),
                             padding: const EdgeInsets.all(12),
                             child: const HugeIcon(
                               icon: HugeIcons.strokeRoundedArrowLeft01,
@@ -370,7 +371,7 @@ class _AccountScreenState extends State<AccountScreen> {
                             style: const TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFFE89A4B),
+                              color: Color(0xFF82A6FF),
                               letterSpacing: 0.2,
                             ),
                           ),
@@ -421,7 +422,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }) {
     final isSelected = _selectedSection == section;
 
-    return TvFocusable(
+    return TvFocusable(autofocus:section==_SettingsSection.playback,
       onPressed: () {
         setState(() => _selectedSection = section);
       },
@@ -430,22 +431,22 @@ class _AccountScreenState extends State<AccountScreen> {
           setState(() => _selectedSection = section);
         }
       },
-      borderRadius: BorderRadius.circular(16),
-      backgroundColor: isSelected ? const Color(0xFF28201A) : const Color(0xFF1B1612),
-      focusedBackgroundColor: const Color(0xFF332A22),
-      focusedBorderColor: const Color(0xFFE89A4B),
+      borderRadius: BorderRadius.circular(32),
+      backgroundColor: isSelected ? const Color(0xFF253963) : const Color(0xFF151A24),
+      focusedBackgroundColor: const Color(0xFF304D93),
+      focusedBorderColor: const Color(0xFF82A6FF),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFFE89A4B).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+              color: isSelected ? const Color(0xFF82A6FF).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(10),
             ),
             child: HugeIcon(
               icon: icon,
-              color: isSelected ? const Color(0xFFE89A4B) : const Color(0xFF9E958C),
+              color: isSelected ? const Color(0xFF82A6FF) : const Color(0xFFA9B3C6),
               size: 20,
             ),
           ),
@@ -459,7 +460,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: isSelected ? Colors.white : const Color(0xFFC7BFB5),
+                    color: isSelected ? Colors.white : const Color(0xFFCED5E2),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -467,7 +468,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   subtitle,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF8E867E),
+                    color: Color(0xFF9AA7BA),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -515,7 +516,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               onTap: _toggleAutoplay,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
 
             // Delay Setting (Explicit user requirement: delay before preview video starts)
             _buildInteractiveRow(
@@ -524,9 +525,9 @@ class _AccountScreenState extends State<AccountScreen> {
               control: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE89A4B).withValues(alpha: 0.2),
+                  color: const Color(0xFF82A6FF).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE89A4B).withValues(alpha: 0.6)),
+                  border: Border.all(color: const Color(0xFF82A6FF).withValues(alpha: 0.6)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -536,13 +537,13 @@ class _AccountScreenState extends State<AccountScreen> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFFFB300),
+                        color: Color(0xFF82A6FF),
                       ),
                     ),
                     const SizedBox(width: 6),
                     const HugeIcon(
                       icon: HugeIcons.strokeRoundedArrowRight01,
-                      color: Color(0xFFFFB300),
+                      color: Color(0xFF82A6FF),
                       size: 14,
                     ),
                   ],
@@ -580,7 +581,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               onTap: _cycleQuality,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
 
             _buildInteractiveRow(
               title: 'Hardware Acceleration',
@@ -591,7 +592,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               onTap: _toggleHwAccel,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
 
             _buildInteractiveRow(
               title: 'Low Latency Live Mode',
@@ -620,14 +621,14 @@ class _AccountScreenState extends State<AccountScreen> {
           groupTitle: 'Subscription Profile',
           children: [
             _buildInfoDisplayRow('Subscriber', isLoggedIn && phone != null ? '+91 $phone' : 'Active JioTV Subscriber'),
-            const Divider(color: Color(0xFF2D251F), height: 20),
-            _buildInfoDisplayRow('Membership Status', 'JioTV+ VIP ACTIVE', valueColor: const Color(0xFFE89A4B)),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
+            _buildInfoDisplayRow('Membership Status', 'JioTV+ VIP ACTIVE', valueColor: const Color(0xFF82A6FF)),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow('Plan Details', 'Jio Fiber / JioTV+ Big Screen VIP'),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow('Device ID', 'd04b868e404b88df (Android 13)'),
-            const Divider(color: Color(0xFF2D251F), height: 20),
-            _buildInfoDisplayRow('App Version', 'JioTV+ 7.1.8 (Build 422 Android TV)'),
+            const Divider(color: Color(0xFF2B3547), height: 20),
+            _buildInfoDisplayRow('App Version', 'JioTV+ 1.1.1 (111)'),
           ],
         ),
 
@@ -687,7 +688,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               onTap: _toggleShowPremium,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
 
             _buildInteractiveRow(
               title: 'Preferred Audio & Guide Language',
@@ -710,7 +711,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               onTap: _cycleLanguage,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
 
             _buildInfoDisplayRow('Catalog Total', '${widget.channelService.allChannels.length} Live Channels Available'),
           ],
@@ -735,7 +736,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 },
                 borderRadius: BorderRadius.circular(8),
                 backgroundColor: const Color(0xFF2E241E),
-                focusedBorderColor: const Color(0xFFE89A4B),
+                focusedBorderColor: const Color(0xFF82A6FF),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 child: const Text('Clear Favorites', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
               ),
@@ -760,18 +761,18 @@ class _AccountScreenState extends State<AccountScreen> {
               'Active & Integrated',
               valueColor: const Color(0xFF10B981),
             ),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow(
               'Input Service ID',
               'com.jio.tvplus/.tif.JioTvInputService',
             ),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow(
               'Channels in Fire TV Guide',
               _fireTvSyncedCount > 0 ? '$_fireTvSyncedCount Channels Synced' : 'Not synced yet',
-              valueColor: _fireTvSyncedCount > 0 ? const Color(0xFFFFB300) : const Color(0xFF9E958C),
+              valueColor: _fireTvSyncedCount > 0 ? const Color(0xFF82A6FF) : const Color(0xFFA9B3C6),
             ),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow(
               'Last EPG Sync',
               _fireTvSyncTime,
@@ -788,8 +789,8 @@ class _AccountScreenState extends State<AccountScreen> {
               control: TvFocusable(
                 onPressed: _isFireTvSyncing ? null : _syncToFireTvGuide,
                 borderRadius: BorderRadius.circular(10),
-                backgroundColor: const Color(0xFFE89A4B).withValues(alpha: 0.2),
-                focusedBorderColor: const Color(0xFFE89A4B),
+                backgroundColor: const Color(0xFF82A6FF).withValues(alpha: 0.2),
+                focusedBorderColor: const Color(0xFF82A6FF),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -798,20 +799,20 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(color: Color(0xFFFFB300), strokeWidth: 2),
+                        child: CircularProgressIndicator(color: Color(0xFF82A6FF), strokeWidth: 2),
                       ),
                       const SizedBox(width: 8),
                     ],
                     Text(
                       _isFireTvSyncing ? 'Syncing...' : 'Sync Channels',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFFFB300)),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF82A6FF)),
                     ),
                   ],
                 ),
               ),
               onTap: _isFireTvSyncing ? null : _syncToFireTvGuide,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
             _buildInteractiveRow(
               title: 'Refresh Program Schedules (EPG)',
               subtitle: 'Populate 24-hour rolling broadcast schedule blocks into TvContract',
@@ -819,13 +820,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: _isFireTvSyncing ? null : _syncFireTvPrograms,
                 borderRadius: BorderRadius.circular(10),
                 backgroundColor: const Color(0xFF2E241E),
-                focusedBorderColor: const Color(0xFFE89A4B),
+                focusedBorderColor: const Color(0xFF82A6FF),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: const Text('Update EPG', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
               ),
               onTap: _isFireTvSyncing ? null : _syncFireTvPrograms,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
             _buildInteractiveRow(
               title: 'Trigger Background Worker',
               subtitle: 'Enqueue periodic WorkManager job for automatic 12-hour background EPG sync',
@@ -833,7 +834,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: _triggerFireTvBackgroundSync,
                 borderRadius: BorderRadius.circular(10),
                 backgroundColor: const Color(0xFF2E241E),
-                focusedBorderColor: const Color(0xFFE89A4B),
+                focusedBorderColor: const Color(0xFF82A6FF),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: const Text('Run Worker', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
               ),
@@ -850,19 +851,19 @@ class _AccountScreenState extends State<AccountScreen> {
               description: "JioTV+ channels appear seamlessly in the Fire TV system channel grid alongside broadcast sources.",
               icon: HugeIcons.strokeRoundedTv02,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildFeatureBullet(
               title: "Home Screen 'On Now' Row & Live Preview",
               description: "When focused on a channel tile in Fire TV rows, live stream preview plays natively inside the UI.",
               icon: HugeIcons.strokeRoundedPlay,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildFeatureBullet(
               title: "Instant In-App Tuning via Deep Links",
               description: "Clicking any channel in Fire TV UI launches directly into the JioTV+ player for that channel.",
               icon: HugeIcons.strokeRoundedFlash,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildFeatureBullet(
               title: "Fire TV Settings > Live TV > Sync Sources",
               description: "JioTV Setup Activity registered for manual source synchronizations and channel scan.",
@@ -887,12 +888,12 @@ class _AccountScreenState extends State<AccountScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFE89A4B).withValues(alpha: 0.15),
+              color: const Color(0xFF82A6FF).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             child: HugeIcon(
               icon: icon,
-              color: const Color(0xFFE89A4B),
+              color: const Color(0xFF82A6FF),
               size: 18,
             ),
           ),
@@ -914,7 +915,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   description,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF9E958C),
+                    color: Color(0xFFA9B3C6),
                   ),
                 ),
               ],
@@ -931,7 +932,10 @@ class _AccountScreenState extends State<AccountScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildSettingsCard(
-          groupTitle: 'Channel Catalog & EPG Data',
+          groupTitle: 'Software update',
+          children:[_buildInteractiveRow(title:'Check for updates',subtitle:'GitHub Releases  •  Automatic checks at startup',control:const Icon(Icons.system_update_alt_rounded,color: Colors.white),onTap:()=>TvUpdates.check(context))]),
+        const SizedBox(height:16),
+        _buildSettingsCard(groupTitle: 'Channel Catalog & EPG Data',
           children: [
             _buildInteractiveRow(
               title: 'Sync Channels & EPG',
@@ -939,8 +943,8 @@ class _AccountScreenState extends State<AccountScreen> {
               control: TvFocusable(
                 onPressed: _isRefreshing ? null : _refreshChannels,
                 borderRadius: BorderRadius.circular(10),
-                backgroundColor: const Color(0xFFE89A4B).withValues(alpha: 0.2),
-                focusedBorderColor: const Color(0xFFE89A4B),
+                backgroundColor: const Color(0xFF82A6FF).withValues(alpha: 0.2),
+                focusedBorderColor: const Color(0xFF82A6FF),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -949,20 +953,20 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(color: Color(0xFFFFB300), strokeWidth: 2),
+                        child: CircularProgressIndicator(color: Color(0xFF82A6FF), strokeWidth: 2),
                       ),
                       const SizedBox(width: 8),
                     ],
                     Text(
                       _isRefreshing ? 'Syncing...' : 'Sync Now',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFFFB300)),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF82A6FF)),
                     ),
                   ],
                 ),
               ),
               onTap: _isRefreshing ? null : _refreshChannels,
             ),
-            const Divider(color: Color(0xFF2D251F), height: 24),
+            const Divider(color: Color(0xFF2B3547), height: 24),
 
             _buildInteractiveRow(
               title: 'Clear Local TV Cache',
@@ -971,7 +975,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: _clearCache,
                 borderRadius: BorderRadius.circular(10),
                 backgroundColor: const Color(0xFF2E241E),
-                focusedBorderColor: const Color(0xFFE89A4B),
+                focusedBorderColor: const Color(0xFF82A6FF),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: const Text('Clear Cache', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
               ),
@@ -986,9 +990,9 @@ class _AccountScreenState extends State<AccountScreen> {
           groupTitle: 'Engine Diagnostics',
           children: [
             _buildInfoDisplayRow('Playback Engine', 'Native ExoPlayer 2.11.7'),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow('Security & DRM', 'HLS AES-128 / Widevine Modular DRM'),
-            const Divider(color: Color(0xFF2D251F), height: 20),
+            const Divider(color: Color(0xFF2B3547), height: 20),
             _buildInfoDisplayRow('Stream Proxy', 'Active (Localhost Proxy :39871)', valueColor: const Color(0xFF00D2FF)),
           ],
         ),
@@ -1004,9 +1008,9 @@ class _AccountScreenState extends State<AccountScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1612),
+        color: const Color(0xFF151A24),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF2A221C)),
+        border: Border.all(color: const Color(0xFF293247)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1016,7 +1020,7 @@ class _AccountScreenState extends State<AccountScreen> {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF8E867E),
+              color: Color(0xFF9AA7BA),
               letterSpacing: 0.5,
             ),
           ),
@@ -1038,8 +1042,8 @@ class _AccountScreenState extends State<AccountScreen> {
       onPressed: onTap,
       borderRadius: BorderRadius.circular(12),
       backgroundColor: Colors.transparent,
-      focusedBackgroundColor: const Color(0xFF28201A),
-      focusedBorderColor: const Color(0xFFE89A4B),
+      focusedBackgroundColor: const Color(0xFF253963),
+      focusedBorderColor: const Color(0xFF82A6FF),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
@@ -1060,14 +1064,14 @@ class _AccountScreenState extends State<AccountScreen> {
                   subtitle,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF9E958C),
+                    color: Color(0xFFA9B3C6),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 16),
-          control,
+          ExcludeFocus(excluding:onTap!=null,child:control),
         ],
       ),
     );
@@ -1081,7 +1085,7 @@ class _AccountScreenState extends State<AccountScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 14, color: Color(0xFFC7BFB5)),
+            style: const TextStyle(fontSize: 14, color: Color(0xFFCED5E2)),
           ),
           Text(
             value,
@@ -1107,7 +1111,7 @@ class _AccountScreenState extends State<AccountScreen> {
       height: 30,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: value ? const Color(0xFFD48B28) : const Color(0xFF332A22),
+        color: value ? const Color(0xFF82A6FF) : const Color(0xFF304D93),
         borderRadius: BorderRadius.circular(16),
       ),
       child: AnimatedAlign(

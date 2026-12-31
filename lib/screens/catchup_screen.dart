@@ -68,14 +68,16 @@ class _CatchupScreenState extends State<CatchupScreen> {
     return all.where((c) => c.category.toLowerCase() == _selectedCategory.toLowerCase()).toList();
   }
 
+  int _request=0;
   Future<void> _loadCatchupPrograms() async {
+    final request=++_request;
     setState(() => _isLoading = true);
     final programs = await widget.channelService.getEpgForChannel(
       _selectedChannel.channelId,
       dayOffset: _selectedDayOffset,
     );
     final sorted = programs.reversed.toList();
-    if (mounted) {
+    if (mounted && request==_request) {
       setState(() {
         _pastPrograms = sorted;
         _isLoading = false;
@@ -103,19 +105,14 @@ class _CatchupScreenState extends State<CatchupScreen> {
             children: [
               // 1. Top Navigation Bar
               TvNavBar(
-                currentDestination: widget.channelService.filterOnlyFavorites
-                    ? TvNavDestination.favorites
-                    : TvNavDestination.catchup,
-                onDestinationSelected: (dest) {
+                currentDestination: TvNavDestination.catchup,
+onDestinationSelected: (dest) {
                   if (dest == TvNavDestination.catchup) return;
                   if (dest == TvNavDestination.liveGuide) {
                     widget.onBack();
                   } else {
                     widget.onNavigate?.call(dest);
                   }
-                },
-                onQuickSwitchLiveTv: () {
-                  widget.onPlayProgram(_selectedChannel, _selectedChannel.activeProgram);
                 },
                 onOpenSearch: () {
                   widget.onNavigate?.call(TvNavDestination.search);

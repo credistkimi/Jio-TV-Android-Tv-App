@@ -44,7 +44,6 @@ class _AuthScreenState extends State<AuthScreen> {
   final FocusNode _key1FocusNode = FocusNode(debugLabel: 'FirstNumpadKey');
   final FocusNode _submitFocusNode = FocusNode(debugLabel: 'SubmitButton');
   final FocusNode _guestButtonFocusNode = FocusNode(debugLabel: 'GuestButton');
-  final FocusNode _firstOtpKeyFocusNode = FocusNode(debugLabel: 'FirstOtpKey');
 
   @override
   void initState() {
@@ -67,7 +66,6 @@ class _AuthScreenState extends State<AuthScreen> {
     _key1FocusNode.dispose();
     _submitFocusNode.dispose();
     _guestButtonFocusNode.dispose();
-    _firstOtpKeyFocusNode.dispose();
     super.dispose();
   }
 
@@ -86,11 +84,13 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _handleDigitInput(String digit) {
+    if (_isLoading) return;
     setState(() {
       _errorMessage = null;
       if (!_isOtpStage) {
         if (_mobileNumber.length < 10) {
           _mobileNumber += digit;
+          if (_mobileNumber.length == 10) _submitFocusNode.requestFocus();
         }
       } else {
         if (_enteredOtp.length < 6) {
@@ -104,6 +104,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _handleBackspace() {
+    if (_isLoading) return;
     setState(() {
       _errorMessage = null;
       if (!_isOtpStage) {
@@ -119,6 +120,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _handleClear() {
+    if (_isLoading) return;
     setState(() {
       _errorMessage = null;
       if (!_isOtpStage) {
@@ -130,14 +132,19 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   bool _handleGlobalKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return false;
+    if (_isLoading ||
+        ModalRoute.of(context)?.isCurrent == false ||
+        event is! KeyDownEvent) {
+      return false;
+    }
 
     final key = event.logicalKey;
     final digit = _getDigitFromKey(key);
     if (digit != null) {
       _handleDigitInput(digit);
       return true;
-    } else if (key == LogicalKeyboardKey.backspace || key == LogicalKeyboardKey.delete) {
+    } else if (key == LogicalKeyboardKey.backspace ||
+        key == LogicalKeyboardKey.delete) {
       _handleBackspace();
       return true;
     }
@@ -145,22 +152,45 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   String? _getDigitFromKey(LogicalKeyboardKey key) {
-    if (key == LogicalKeyboardKey.digit0 || key == LogicalKeyboardKey.numpad0) return '0';
-    if (key == LogicalKeyboardKey.digit1 || key == LogicalKeyboardKey.numpad1) return '1';
-    if (key == LogicalKeyboardKey.digit2 || key == LogicalKeyboardKey.numpad2) return '2';
-    if (key == LogicalKeyboardKey.digit3 || key == LogicalKeyboardKey.numpad3) return '3';
-    if (key == LogicalKeyboardKey.digit4 || key == LogicalKeyboardKey.numpad4) return '4';
-    if (key == LogicalKeyboardKey.digit5 || key == LogicalKeyboardKey.numpad5) return '5';
-    if (key == LogicalKeyboardKey.digit6 || key == LogicalKeyboardKey.numpad6) return '6';
-    if (key == LogicalKeyboardKey.digit7 || key == LogicalKeyboardKey.numpad7) return '7';
-    if (key == LogicalKeyboardKey.digit8 || key == LogicalKeyboardKey.numpad8) return '8';
-    if (key == LogicalKeyboardKey.digit9 || key == LogicalKeyboardKey.numpad9) return '9';
+    if (key == LogicalKeyboardKey.digit0 || key == LogicalKeyboardKey.numpad0) {
+      return '0';
+    }
+    if (key == LogicalKeyboardKey.digit1 || key == LogicalKeyboardKey.numpad1) {
+      return '1';
+    }
+    if (key == LogicalKeyboardKey.digit2 || key == LogicalKeyboardKey.numpad2) {
+      return '2';
+    }
+    if (key == LogicalKeyboardKey.digit3 || key == LogicalKeyboardKey.numpad3) {
+      return '3';
+    }
+    if (key == LogicalKeyboardKey.digit4 || key == LogicalKeyboardKey.numpad4) {
+      return '4';
+    }
+    if (key == LogicalKeyboardKey.digit5 || key == LogicalKeyboardKey.numpad5) {
+      return '5';
+    }
+    if (key == LogicalKeyboardKey.digit6 || key == LogicalKeyboardKey.numpad6) {
+      return '6';
+    }
+    if (key == LogicalKeyboardKey.digit7 || key == LogicalKeyboardKey.numpad7) {
+      return '7';
+    }
+    if (key == LogicalKeyboardKey.digit8 || key == LogicalKeyboardKey.numpad8) {
+      return '8';
+    }
+    if (key == LogicalKeyboardKey.digit9 || key == LogicalKeyboardKey.numpad9) {
+      return '9';
+    }
     return null;
   }
 
   Future<void> _requestOtp() async {
+    if (_isLoading) return;
     if (_mobileNumber.length != 10) {
-      setState(() => _errorMessage = 'Please enter a complete 10-digit mobile number');
+      setState(
+        () => _errorMessage = 'Please enter a complete 10-digit mobile number',
+      );
       return;
     }
     setState(() {
@@ -177,13 +207,15 @@ class _AuthScreenState extends State<AuthScreen> {
           _enteredOtp = '';
           _startResendTimer();
         } else {
-          _errorMessage = res['message'] ?? 'Failed to send OTP. Please check your connection.';
+          _errorMessage =
+              res['message'] ??
+              'Failed to send OTP. Please check your connection.';
         }
       });
       if (res['success'] == true) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            _firstOtpKeyFocusNode.requestFocus();
+            _key1FocusNode.requestFocus();
           }
         });
       }
@@ -191,8 +223,11 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submitOtp() async {
+    if (_isLoading) return;
     if (_enteredOtp.length != 6) {
-      setState(() => _errorMessage = 'Please enter the complete 6-digit OTP code');
+      setState(
+        () => _errorMessage = 'Please enter the complete 6-digit OTP code',
+      );
       return;
     }
     setState(() {
@@ -200,7 +235,10 @@ class _AuthScreenState extends State<AuthScreen> {
       _errorMessage = null;
     });
 
-    final res = await widget.apiService.verifyMobileOtp(_mobileNumber, _enteredOtp);
+    final res = await widget.apiService.verifyMobileOtp(
+      _mobileNumber,
+      _enteredOtp,
+    );
     if (mounted) {
       setState(() => _isLoading = false);
       final token = res['token'] as String?;
@@ -213,7 +251,7 @@ class _AuthScreenState extends State<AuthScreen> {
           uniqueId: res['uniqueId'] as String?,
           mobileNumber: _mobileNumber,
         );
-        widget.onLoginSuccess();
+        if (mounted) widget.onLoginSuccess();
       } else {
         setState(() {
           _errorMessage = res['message'] ?? 'Invalid OTP code. Please retry.';
@@ -247,71 +285,142 @@ class _AuthScreenState extends State<AuthScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background Image with Curved Red Waves
-          Image.asset(
-            'assets/images/auth_splash_bg.png',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
+          Image.asset('assets/images/auth_splash_bg.png', fit: BoxFit.cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xe2090d17), Color(0x99090d17)],
+              ),
+            ),
           ),
-
           // Top Bar: Logo & Guest Button
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // JioTV+ Brand Logo
-                  Image.asset(
-                    'assets/images/jiotv_plus_logo.png',
-                    height: 40,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => _buildFallbackHeaderLogo(),
-                  ),
-
-                  // Explore as Guest Button
-                  TvFocusable(
-                    focusNode: _guestButtonFocusNode,
-                    onPressed: widget.onLoginSuccess,
-                    borderRadius: BorderRadius.circular(20),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
-                    focusedBackgroundColor: Colors.white.withValues(alpha: 0.22),
-                    focusedBorderColor: const Color(0xFFFF1E42),
-                    focusedGlowColor: const Color(0x66FF1E42),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Explore as Guest',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(width: 6),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Colors.white,
-                          size: 14,
-                        ),
-                      ],
+          Align(
+            alignment: Alignment.topCenter,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 20,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // JioTV+ Brand Logo
+                    Image.asset(
+                      'assets/images/jiotv_plus_logo_clean.png',
+                      height: 40,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => _buildFallbackHeaderLogo(),
                     ),
-                  ),
-                ],
+
+                    // Explore as Guest Button
+                    TvFocusable(
+                      focusNode: _guestButtonFocusNode,
+                      enabled: !_isLoading,
+                      onPressed: widget.onLoginSuccess,
+                      borderRadius: BorderRadius.circular(20),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      focusedBackgroundColor: Colors.white.withValues(
+                        alpha: 0.22,
+                      ),
+                      focusedBorderColor: const Color(0xFF89AAFF),
+                      focusedGlowColor: const Color(0x664469DD),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Explore as Guest',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(width: 6),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Colors.white,
+                            size: 14,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
 
-          // Centered Content: Form & Keypad
-          Center(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-                child: _isOtpStage ? _buildOtpStage() : _buildMobileStage(),
+          Positioned.fill(
+            top: 76,
+            bottom: 22,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 44,
+                    vertical: 32,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xed11151e),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 406,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _isOtpStage
+                                  ? '02   /   VERIFY'
+                                  : '01   /   MOBILE',
+                              style: const TextStyle(
+                                color: Color(0xff96b3ff),
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            _isOtpStage
+                                ? _buildOtpStage()
+                                : _buildMobileStage(),
+                            Text(
+                              _isOtpStage
+                                  ? 'Verification starts after the sixth digit.'
+                                  : 'Use your remote’s number keys or the keypad.',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                            ),
+                            if (_isLoading)
+                              const Padding(
+                                padding: EdgeInsets.only(top: 12),
+                                child: LinearProgressIndicator(),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        height: 250,
+                        width: 1,
+                        margin: const EdgeInsets.symmetric(horizontal: 36),
+                        color: Colors.white12,
+                      ),
+                      _buildCircularKeypad(isOtp: _isOtpStage),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -395,10 +504,7 @@ class _AuthScreenState extends State<AuthScreen> {
           decoration: BoxDecoration(
             color: const Color(0xCC080A10),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: const Color(0xFFFF1E42),
-              width: 1.8,
-            ),
+            border: Border.all(color: const Color(0xFF89AAFF), width: 1.8),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x33FF1E42),
@@ -433,7 +539,9 @@ class _AuthScreenState extends State<AuthScreen> {
               // Phone Number Display or Placeholder
               Expanded(
                 child: Text(
-                  _mobileNumber.isEmpty ? '98765 43210' : _formatPhoneNumber(_mobileNumber),
+                  _mobileNumber.isEmpty
+                      ? '98765 43210'
+                      : _formatPhoneNumber(_mobileNumber),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -477,7 +585,6 @@ class _AuthScreenState extends State<AuthScreen> {
         const SizedBox(height: 24),
 
         // Centered 3x4 Circular Keypad
-        _buildCircularKeypad(isOtp: false),
       ],
     );
   }
@@ -505,23 +612,27 @@ class _AuthScreenState extends State<AuthScreen> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'Enter OTP sent to +91 ${_formatPhoneNumber(_mobileNumber)}',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
-                color: Colors.white70,
+            Flexible(
+              child: Text(
+                'Enter OTP sent to +91 ${_formatPhoneNumber(_mobileNumber)}',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white70,
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            GestureDetector(
-              onTap: _handleChangeNumber,
+            TvFocusable(
+              enabled: !_isLoading,
+              padding: const EdgeInsets.all(7),
+              onPressed: _handleChangeNumber,
               child: const Text(
                 'Edit',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFFF1E42),
+                  color: Color(0xFF89AAFF),
                 ),
               ),
             ),
@@ -547,16 +658,13 @@ class _AuthScreenState extends State<AuthScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: isCurrent
-                      ? const Color(0xFFFF1E42)
+                      ? const Color(0xFF89AAFF)
                       : (isFilled ? Colors.white70 : const Color(0xFF2C2D35)),
                   width: isCurrent ? 2.0 : 1.2,
                 ),
                 boxShadow: isCurrent
                     ? const [
-                        BoxShadow(
-                          color: Color(0x4DFF1E42),
-                          blurRadius: 10,
-                        ),
+                        BoxShadow(color: Color(0x4DFF1E42), blurRadius: 10),
                       ]
                     : null,
               ),
@@ -576,8 +684,10 @@ class _AuthScreenState extends State<AuthScreen> {
         const SizedBox(height: 10),
 
         // Resend Timer / Action
-        GestureDetector(
-          onTap: _resendCountdown == 0 && !_isLoading ? _requestOtp : null,
+        TvFocusable(
+          enabled: _resendCountdown == 0 && !_isLoading,
+          padding: const EdgeInsets.all(6),
+          onPressed: _resendCountdown == 0 && !_isLoading ? _requestOtp : null,
           child: Text(
             _resendCountdown > 0
                 ? 'Resend OTP in ${_resendCountdown}s'
@@ -586,7 +696,7 @@ class _AuthScreenState extends State<AuthScreen> {
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: _resendCountdown == 0
-                  ? const Color(0xFFFF1E42)
+                  ? const Color(0xFF89AAFF)
                   : Colors.white38,
             ),
           ),
@@ -608,7 +718,6 @@ class _AuthScreenState extends State<AuthScreen> {
         const SizedBox(height: 20),
 
         // Keypad for OTP entry
-        _buildCircularKeypad(isOtp: true),
       ],
     );
   }
@@ -633,7 +742,7 @@ class _AuthScreenState extends State<AuthScreen> {
             _CircleKey(
               digit: '1',
               size: buttonSize,
-              focusNode: isOtp ? _firstOtpKeyFocusNode : _key1FocusNode,
+              focusNode: _key1FocusNode,
               autofocus: true,
               onPressed: () => _handleDigitInput('1'),
             ),
@@ -799,7 +908,8 @@ class _CircleKeyState extends State<_CircleKey> {
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
-    final isAction = event.logicalKey == LogicalKeyboardKey.select ||
+    final isAction =
+        event.logicalKey == LogicalKeyboardKey.select ||
         event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter ||
         event.logicalKey == LogicalKeyboardKey.space ||
@@ -809,7 +919,7 @@ class _CircleKeyState extends State<_CircleKey> {
       if (event is KeyDownEvent) {
         setState(() => _isPressed = true);
         return KeyEventResult.handled;
-      } else if (event is KeyUpEvent) {
+      } else if (event is KeyUpEvent && _isPressed) {
         setState(() => _isPressed = false);
         widget.onPressed();
         return KeyEventResult.handled;
@@ -840,10 +950,12 @@ class _CircleKeyState extends State<_CircleKey> {
               shape: BoxShape.circle,
               color: widget.isSubmit
                   ? const Color(0xFFE50914)
-                  : (_isFocused ? const Color(0xFF221216) : const Color(0xFF1E1E22)),
+                  : (_isFocused
+                        ? const Color(0xFF4469DD)
+                        : const Color(0xFF1E1E22)),
               border: Border.all(
                 color: _isFocused
-                    ? (widget.isSubmit ? Colors.white : const Color(0xFFFF1E42))
+                    ? (widget.isSubmit ? Colors.white : const Color(0xFF89AAFF))
                     : Colors.transparent,
                 width: 2.0,
               ),
@@ -852,7 +964,7 @@ class _CircleKeyState extends State<_CircleKey> {
                       BoxShadow(
                         color: widget.isSubmit
                             ? const Color(0x99FF1E42)
-                            : const Color(0x66FF1E42),
+                            : const Color(0x664469DD),
                         blurRadius: 14,
                         spreadRadius: 1.5,
                       ),
@@ -870,19 +982,19 @@ class _CircleKeyState extends State<_CircleKey> {
                       ),
                     )
                   : (widget.digit != null
-                      ? Text(
-                          widget.digit!,
-                          style: const TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w700,
+                        ? Text(
+                            widget.digit!,
+                            style: const TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Icon(
+                            widget.icon,
                             color: Colors.white,
-                          ),
-                        )
-                      : Icon(
-                          widget.icon,
-                          color: Colors.white,
-                          size: widget.isSubmit ? 24 : 20,
-                        )),
+                            size: widget.isSubmit ? 24 : 20,
+                          )),
             ),
           ),
         ),

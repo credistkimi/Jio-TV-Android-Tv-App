@@ -7,6 +7,15 @@ import '../constants/tv_api_constants.dart';
 import '../models/channel.dart';
 import '../models/program.dart';
 
+class PlaybackAccessDenied implements Exception {
+  final int status;
+  const PlaybackAccessDenied(this.status);
+
+  String get message => status == 401
+      ? 'Your session was rejected. Sign in again from Account (HTTP 401).'
+      : 'Access denied. Check your subscription or sign in again from Account (HTTP 403).';
+}
+
 class ApiService {
   final http.Client _client;
 
@@ -199,18 +208,15 @@ class ApiService {
       formMap['srno'] = dayFormat.format(now);
     }
 
-    final maskedToken = (token != null && token.length > 8)
-        ? '${token.substring(0, 4)}...${token.substring(token.length - 4)}'
-        : (token ?? '[NONE]');
 
     debugPrint('==================== [ApiService] Playback URL Request ====================');
     debugPrint('Target Channel ID : $channelId');
     debugPrint('Stream Type       : $streamType');
-    debugPrint('Token Present     : ${token != null && token.isNotEmpty} ($maskedToken)');
-    debugPrint('Subscriber CRM    : ${crmId ?? "[NONE]"}, UniqueID: ${uniqueId ?? "[NONE]"}');
+
+
     debugPrint('Endpoint URL      : ${TvApiConstants.playbackGetUrl}');
     debugPrint('Form Data Payload : $formMap');
-    debugPrint('Request Headers   : appkey=${headers['appkey']}, deviceid=${headers['deviceid']}, devicetype=${headers['devicetype']}, os=${headers['os']}');
+
 
     try {
       final response = await _client.post(
@@ -221,13 +227,13 @@ class ApiService {
 
       debugPrint('==================== [ApiService] Playback URL Response ====================');
       debugPrint('HTTP Status Code  : ${response.statusCode}');
-      debugPrint('Response Body     : ${response.body}');
+
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data is Map<String, dynamic>) {
           final streamUrl = _selectBestHlsUrl(data);
-          debugPrint('✅ [ApiService] Successfully resolved stream URL: $streamUrl');
+
           return streamUrl;
         }
       } else {
@@ -235,9 +241,13 @@ class ApiService {
         if (response.statusCode == 400) {
           debugPrint('💡 [ApiService] Reason: HTTP 400 Bad Request indicates missing/invalid authentication token or missing CRM subscriber parameters.');
         } else if (response.statusCode == 401 || response.statusCode == 403) {
-          debugPrint('💡 [ApiService] Reason: HTTP ${response.statusCode} indicates session token expired or unauthorized.');
+          if ([token, accessToken, ssoToken].any((t) => t?.isNotEmpty ?? false)) {
+            throw PlaybackAccessDenied(response.statusCode);
+          }
         }
       }
+    } on PlaybackAccessDenied {
+      rethrow;
     } catch (e, stack) {
       debugPrint('❌ [ApiService] HTTP request to Playback API threw exception: $e');
       debugPrint('Stack: $stack');

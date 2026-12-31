@@ -53,6 +53,7 @@ class StreamProxyWeb implements StreamProxy {
   @override
   String buildPlayableUrl({
     required String rawMasterUrl,
+    Future<String?> Function()? renew,
     required String channelId,
   }) {
     if (_externalProxyUrl != null && _externalProxyUrl!.isNotEmpty) {

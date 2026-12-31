@@ -44,6 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _onKeyPress(String key) {
+    if(_gridScrollController.hasClients)_gridScrollController.jumpTo(0);
     setState(() {
       _searchQuery += key;
     });
@@ -106,7 +107,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     child: const Center(
                       child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedPlay,
+                        icon: HugeIcons.strokeRoundedSearch01,
                         color: Colors.white,
                         size: 20,
                       ),
@@ -139,7 +140,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           Expanded(
                             child: Text(
                               _searchQuery.isEmpty
-                                  ? 'Search anything: shows, movies, episodes or keywords'
+                                  ? 'Search channels by name or number'
                                   : _searchQuery,
                               style: TextStyle(
                                 fontSize: 16,
@@ -190,7 +191,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 2),
                                       child: TvFocusable(
-                                        onPressed: () => _onKeyPress(char),
+                                        autofocus:char=='A',focusedBackgroundColor:const Color(0xff4369dc),focusedBorderColor:Colors.white,onPressed: () => _onKeyPress(char),
                                         borderRadius: BorderRadius.circular(6),
                                         backgroundColor: Colors.white.withValues(alpha: 0.08),
                                         padding: const EdgeInsets.symmetric(vertical: 8),

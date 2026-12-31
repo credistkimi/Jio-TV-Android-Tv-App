@@ -36,8 +36,10 @@ void main() {
       rawMasterUrl: rawUrl,
       channelId: '144',
     );
-    expect(proxiedUrl.startsWith('${proxyService.baseUrl}/live.m3u8?channelId=144&url='), true);
+    expect(proxiedUrl.startsWith('${proxyService.baseUrl}/live.m3u8?channelId=144&session='), true);
 
+    expect(proxiedUrl, isNot(contains('hdnea')));
+    expect(proxiedUrl, isNot(contains('hmac')));
     // Stop proxy
     await proxyService.stop();
     expect(proxyService.isRunning, false);

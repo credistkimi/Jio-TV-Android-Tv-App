@@ -98,6 +98,7 @@ class _TvFocusableState extends State<TvFocusable> {
     if (_isFocused != hasFocus) {
       setState(() {
         _isFocused = hasFocus;
+        if (!hasFocus) _isPressed = false;
       });
       widget.onFocusChange?.call(_isFocused);
 
@@ -107,7 +108,7 @@ class _TvFocusableState extends State<TvFocusable> {
             Scrollable.ensureVisible(
               context,
               alignment: widget.scrollAlignment,
-              duration: const Duration(milliseconds: 220),
+              duration: const Duration(milliseconds: 125),
               curve: Curves.easeOutCubic,
             );
           }
@@ -136,7 +137,7 @@ class _TvFocusableState extends State<TvFocusable> {
       if (event is KeyDownEvent) {
         setState(() => _isPressed = true);
         return KeyEventResult.handled;
-      } else if (event is KeyUpEvent) {
+      } else if (event is KeyUpEvent && _isPressed) {
         setState(() => _isPressed = false);
         widget.onPressed?.call();
         return KeyEventResult.handled;

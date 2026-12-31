@@ -138,7 +138,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Widget _buildBrandLogo() {
     return Image.asset(
-      'assets/images/jiotv_plus_logo.png',
+      'assets/images/jiotv_plus_logo_clean.png',
       height: 84,
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) => _buildFallbackLogo(),

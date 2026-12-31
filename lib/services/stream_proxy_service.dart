@@ -29,10 +29,12 @@ class StreamProxyService {
   /// Akamai edge tokens seamlessly.
   String buildPlayableUrl({
     required String rawMasterUrl,
+    Future<String?> Function()? renew,
     required String channelId,
   }) {
     return _proxy.buildPlayableUrl(
       rawMasterUrl: rawMasterUrl,
+      renew:renew,
       channelId: channelId,
     );
   }

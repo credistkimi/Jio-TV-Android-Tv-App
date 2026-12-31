@@ -5,29 +5,31 @@
 </p>
 
 <p align="center">
-  <strong>A premium, modern 10-Foot Live Television experience engineered specifically for Android TV, Google TV, and Amazon Fire TV Stick.</strong>
+  <strong>A modern 10-Foot Live Television experience engineered for Android TV, Google TV, and Amazon Fire TV Stick.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com"><img src="https://img.shields.io/badge/Platform-Android%20TV%20%7C%20Fire%20TV-FF4500?style=for-the-badge&logo=android" alt="Platform"></a>
+  <a href="https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases/latest"><img src="https://img.shields.io/github/v/release/credistkimi/Jio-TV-Android-Tv-App?style=for-the-badge&color=00C853&label=Latest%20Release" alt="Latest Release"></a>
+  <a href="https://github.com/credistkimi/Jio-TV-Android-Tv-App"><img src="https://img.shields.io/badge/Platform-Android%20TV%20%7C%20Fire%20TV-FF4500?style=for-the-badge&logo=android" alt="Platform"></a>
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Framework-Flutter%203.8+-02569B?style=for-the-badge&logo=flutter" alt="Flutter"></a>
-  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Native%20TIF-Kotlin-7F52FF?style=for-the-badge&logo=kotlin" alt="Kotlin"></a>
-  <a href="#-how-to-download--install-apk-from-releases"><img src="https://img.shields.io/badge/Download-Latest%20APK-00C853?style=for-the-badge&logo=android" alt="Download APK"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
+  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Native%20Media3%20%26%20TIF-Kotlin-7F52FF?style=for-the-badge&logo=kotlin" alt="Kotlin"></a>
+  <a href="https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases/latest/download/app-release.apk"><img src="https://img.shields.io/badge/Download-app--release.apk-00C853?style=for-the-badge&logo=android" alt="Download APK"></a>
 </p>
 
 ---
 
 ## 📌 Table of Contents
 
+- [🆕 What's New in v1.1.1](#-whats-new-in-v111)
 - [✨ Key Features](#-key-features)
-  - [📺 1,000+ Live Channels](#-1000-live-channels-in-hd--4k)
-  - [🧭 2D EPG Timeline Guide](#-2d-epg-electronic-program-guide)
+  - [📺 Live Channels & For You Stage](#-live-channels--for-you-stage)
+  - [🧭 Digital TV (2D EPG Guide)](#-digital-tv-2d-epg-guide)
   - [⏪ 7-Day Catch-Up TV](#-7-day-catch-up-tv)
   - [🔥 Amazon Fire TV & Android TV "Live TV" (TIF) Integration](#-amazon-fire-tv--android-tv-live-tv-tif-integration)
-  - [⚡ Built-in DRM & Local Stream Proxy](#-built-in-local-drm--hls-stream-proxy)
+  - [⚡ Native Media3 ExoPlayer & Local Stream Proxy](#-native-media3-exoplayer--local-stream-proxy)
   - [🎬 Advanced Video Player (OSD)](#-advanced-video-player-osd)
-  - [🎮 10-Foot TV Remote Navigation](#-10-foot-remote-friendly-navigation)
+  - [🔄 Built-in In-App OTA Updates](#-built-in-in-app-ota-updates)
+  - [🎮 10-Foot TV Remote Navigation](#-10-foot-tv-remote-navigation)
 - [📥 How to Download & Install APK from Releases](#-how-to-download--install-apk-from-releases)
   - [Method 1: Using the "Downloader" App (Recommended for Fire TV / Google TV)](#method-1-using-the-downloader-app-recommended-for-fire-tv--google-tv)
   - [Method 2: Using "Send Files to TV" (SFTV) from Phone or PC](#method-2-using-send-files-to-tv-sftv-from-phone-or-pc)
@@ -41,136 +43,131 @@
 
 ---
 
+## 🆕 What's New in v1.1.1
+
+- **Native Media3 ExoPlayer Bridge (`TvMedia` / `TvPlayback`)**: Switch video quality, alternate audio commentary languages, and subtitles seamlessly on the same live buffer without restarting the stream, with automatic `BEHIND_LIVE_WINDOW` recovery.
+- **Automatic Live Session Renewal**: `LiveSession` transparently refreshes expiring `__hdnea__` stream tokens before expiration and recovers gracefully on stream stalls or transient errors.
+- **In-App GitHub Release Updater (`TvUpdates`)**: Automatically checks [GitHub Releases](https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases) on startup (when not watching) or manually in **Settings → System & Diagnostics → Check for updates**, verifying SHA-256 digest, package name, signing certificate, and version code before launching the Android installer.
+- **Refined 10-Foot TV UI & EPG**:
+  - Compact **For You** billboard with live preview autoplay and row-position retention across category rows.
+  - Redesigned 7-row **Digital TV** 2D EPG grid with Language & Category dropdown filters, quick filter pills (`ALL`, `Favorites`, `HD Channels`, `SD Channels`), and 30-minute timeline navigation.
+  - Enhanced **Player OSD** with 12 D-pad actions, **Similar Channels** quick browser (`Down`), **Mini-Guide** (`Up`), and **±30s Catch-Up seek**.
+  - Improved TV OTP focus flow starting directly on `1` with responsive D-pad navigation.
+
+---
+
 ## ✨ Key Features
 
-### 📺 1,000+ Live Channels in HD & 4K
-- Stream **1,000+ linear TV channels** across high-definition (HD) and ultra-high-definition (4K) qualities.
-- **Categorized by Genres**: Entertainment, Sports, News, Movies, Kids, Music, Infotainment, Devotional, Lifestyle, and Regional.
-- **15+ Indian Languages Supported**: Hindi, English, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Bhojpuri, Assamese, and Urdu.
-- **Channel Favorites**: Save favorite channels with a single remote click and filter them instantly anytime.
+### 📺 Live Channels & For You Stage
+- Browse **1,000+ linear TV channels** across HD and 4K feeds, organized by genres (Entertainment, Sports, News, Movies, Kids, Music, Infotainment, Devotional, Lifestyle, and Regional) and **15+ Indian languages**.
+- **Compact Hero Billboard**: Live program artwork, metadata, and optional muted live-video preview autoplay (configurable delay in Settings).
+- **Row Position Retention**: Remembers your horizontal scroll position when moving between category rows.
+- **Channel Favorites & Search**: Mark favorite channels with one click and search channels by name or number using the TV on-screen keyboard.
 
-### 🧭 2D EPG (Electronic Program Guide)
-- **Synchronized 2D Timeline Grid**: Browse scheduled programming across a 24-hour horizontal timeline with vertical channel rails.
-- **Real-Time Indicators**: Dynamic "Live" pulsing markers, program start/end time indicators, and percentage watched.
-- **Detailed Program Synopsis**: View episode titles, descriptions, genres, language, and content advisories directly from the grid.
+### 🧭 Digital TV (2D EPG Guide)
+- **7-Row Synchronized Timeline Grid**: Inspect live and upcoming shows across a 30-minute scrolling time window.
+- **Quick Filters & Dropdowns**: Filter instantly by `ALL`, `Favorites`, `HD Channels`, `SD Channels`, specific languages, or genres.
+- **Direct Catch-Up & Live Launch**: Select any live or past eligible program directly from the guide to launch playback.
 
 ### ⏪ 7-Day Catch-Up TV
-- Never miss a cricket match, news bulletin, or daily soap episode again!
-- Browse past broadcasts by date (up to **7 days backwards**) and channel.
-- Jump directly into any previous broadcast with instant playback and timeline scrubbing.
+- Browse past broadcasts up to **7 days back** per channel by date and time.
+- Launch past shows directly with **±30-second Rewind / Fast-Forward** support via media keys.
 
 ### 🔥 Amazon Fire TV & Android TV "Live TV" (TIF) Integration
 - **Native System Integration**: Powered by Android's **TV Input Framework (TIF)** and Amazon Fire TV extensions.
-- **Live Guide Sync**: Channels automatically appear directly in Amazon Fire TV's native **"Live"** tab and Channel Guide under **Settings > Live TV > Sync Sources > JioTV+**.
-- **System Deep Linking**: Click any channel in your TV's system guide or "On Now" recommendation row to launch the stream directly in the player.
-- **Background EPG Sync**: WorkManager background service continuously fetches updated schedules.
+- **Live Guide Sync**: Channels appear in Amazon Fire TV's native **"Live"** tab and Channel Guide under **Settings > Live TV > Sync Sources > JioTV+**.
+- **System Deep Linking**: Selecting a channel in the Fire TV guide tunes directly into the JioTV+ player.
 
-### ⚡ Built-in Local DRM & HLS Stream Proxy
-- **Zero 403 Forbidden / CORS Errors**: Contains a lightweight, embedded HTTP proxy running on `127.0.0.1`.
-- Automatically signs and rewrites AES-128 `#EXT-X-KEY` DRM requests with required security headers (`ssotoken`, `channelId`, `srno`).
-- Handles Akamai CDN `__hdnea__` tokens and `.ts` chunk streaming seamlessly with hardware-accelerated ExoPlayer.
+### ⚡ Native Media3 ExoPlayer & Local Stream Proxy
+- **Embedded Local Proxy (`StreamProxyIO`)**: Runs on `127.0.0.1` to sign AES-128 `#EXT-X-KEY` DRM requests with required headers (`ssotoken`, `uniqueId`, `channelId`, `srno`) and rewrite variant/audio playlists and segments.
+- **Zero-Interruption Track Switching**: Native Media3 `ExoPlayer` surface lets you switch Quality, Audio tracks, and Subtitles without tearing down the player.
+- **Auto Token Renewal & Recovery**: Renews expiring stream URLs in the background and automatically retries transient playback errors.
 
 ### 🎬 Advanced Video Player (OSD)
-- **Quality Selector**: Auto (Adaptive 1080p), 1080p Full HD, 720p HD, and 480p Low Data.
-- **Audio & Subtitle Picker**: Switch multi-language audio commentary (e.g., Hindi, English, Tamil, Telugu for sports) and subtitles on the fly.
-- **Aspect Ratio Control**: Switch between **Original (Fit)** and **16:9 Stretched/Zoomed (Fill)**.
-- **Channel Zapping Drawer**: Browse similar channels or swipe through the channel lineup without stopping playback.
-- **Quick Mini-Guide**: Inspect upcoming programs for the current channel right from the playback overlay.
+- **12 Quick OSD Controls**: `Favorite`, `Previous`, `Play/Pause`, `Next`, `Mute`, `Guide`, `Quality`, `Audio`, `Subtitles`, `Channel Info`, `Fit/Fill` aspect ratio, and `Back`.
+- **Similar Channels Strip**: Press **Down** while the OSD is open to browse and tune similar channels in the same category without leaving playback.
+- **Mini-Guide Panel**: Press **Up** (or select `Guide`) to inspect the current channel's schedule and jump to catch-up shows or return to Live.
 
-### 🎮 10-Foot Remote-Friendly Navigation
-- **Designed Purely for D-Pad Remotes**: No clumsy air-mouse or touch emulator required. Every element features glowing TV focus states, contrast rings, and elevation animations.
-- **Direct Number Key Support**: Jump directly to channel numbers (e.g., press `1`, `4`, `4` on your remote to jump to Channel 144).
-- **Color Button Shortcuts**: Quick shortcuts mapped to TV remote Red, Green, Yellow, and Blue keys.
-- **TV Mobile Login**: Convenient on-screen 3x4 dial-pad with D-pad control and physical 0-9 support for mobile OTP login, plus an "Explore as Guest" option.
+### 🔄 Built-in In-App OTA Updates
+- Checks [GitHub Releases](https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases/latest) at startup (skipped while a video is playing) and on demand in **Settings → System & Diagnostics → Check for updates**.
+- Downloads `app-release.apk` with **SHA-256 digest verification**, package ID & signing certificate checks, and triggers the native Android package installer via `FileProvider`.
+- See [TV_RELEASES.md](TV_RELEASES.md) for full release and signing notes.
+
+### 🎮 10-Foot TV Remote Navigation
+- **100% D-Pad Driven**: Designed for standard Android TV / Fire TV remotes with clear focus rings and elevation cues — no air-mouse required.
+- **TV OTP Login & Guest Mode**: On-screen 3×4 D-pad keypad plus physical remote `0–9` number entry for mobile OTP login, plus **Explore as Guest**.
 
 ---
 
 ## 📥 How to Download & Install APK from Releases
 
-Follow the simple instructions below to download the latest APK directly to your TV.
-
 > [!TIP]
-> **Where to find the APK on GitHub:**
-> 1. On this GitHub repository page, look at the right sidebar and click on **[Releases](../../releases)** (or navigate to the Releases tab).
-> 2. Under the **Latest Release**, expand the **Assets** section (click on `Assets` if collapsed).
-> 3. Click on **`app-release.apk`** to download it.
+> **Direct APK Download on GitHub:**
+> 1. Open **[Releases](https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases)** on this repository.
+> 2. Under the **Latest Release**, expand **Assets** and download **`app-release.apk`**.
 
 ---
 
 ### Method 1: Using the "Downloader" App (Recommended for Fire TV / Google TV)
 
-The **Downloader by AFTVnews** app is the easiest and most popular way to install apps directly onto your Fire TV Stick, Google TV, or Android TV.
-
 #### Step 1: Install the "Downloader" App
 1. On your TV home screen, open the **Search** / **App Store** (Amazon Appstore on Fire TV, Google Play Store on Android TV / Google TV).
-2. Search for **`Downloader`** (orange icon by AFTVnews) and click **Install / Get**.
+2. Search for **`Downloader`** (by AFTVnews) and install it.
 
 #### Step 2: Enable "Install Unknown Apps"
-1. Go to your TV **Settings**:
-   - **On Fire TV:** Go to `Settings > My Fire TV > Developer Options > Install unknown apps > Downloader > Turn ON`.
-     *(Note: If "Developer Options" is hidden, go to `Settings > My Fire TV > About`, highlight your device name, and press the **OK/Select** button **7 times** until you see "You are now a developer").*
-   - **On Android TV / Google TV:** Go to `Settings > Apps > Special app access > Install unknown apps > Downloader > Enable`.
-     *(Note: If needed, enable Developer Options via `Settings > System > About > Android TV OS build` by pressing **OK** 7 times).*
+1. Open your TV **Settings**:
+   - **On Fire TV:** `Settings > My Fire TV > Developer Options > Install unknown apps > Downloader > Turn ON`.
+     *(If Developer Options is hidden: `Settings > My Fire TV > About`, select your device name, and press **OK** 7 times).*
+   - **On Android TV / Google TV:** `Settings > Apps > Special app access > Install unknown apps > Downloader > Enable`.
+     *(If needed, enable Developer Options via `Settings > System > About > Android TV OS build` by pressing **OK** 7 times).*
 
 #### Step 3: Download & Install via Downloader
-1. Open the **Downloader** app on your TV and grant storage permission.
-2. In the URL / Search box, type the direct link to the release APK:
+1. Open **Downloader** on your TV and grant storage permission if prompted.
+2. Enter the direct latest APK URL:
    ```text
-   https://github.com/<YOUR_GITHUB_USERNAME>/<REPO_NAME>/releases/latest/download/app-release.apk
+   https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases/latest/download/app-release.apk
    ```
-   *(You can also use a URL shortener like `tinyurl.com` or an AFTVnews shortcode for quick typing).*
-3. Click **Go**. Downloader will automatically fetch the APK.
-4. Once downloaded, a prompt will appear: select **Install**.
-5. After installation completes, select **Open** to launch JioTV+!
+3. Select **Go**, then click **Install** when prompted, and **Open** to launch JioTV+.
 
 ---
 
 ### Method 2: Using "Send Files to TV" (SFTV) from Phone or PC
 
-If you have already downloaded `app-release.apk` onto your smartphone or laptop:
-
-1. Install **Send Files to TV (SFTV)** on both your TV and your Android phone from the Google Play Store.
-2. Install a file manager on your TV (such as **CX File Explorer**, **X-plore**, or **AnExplorer**).
-3. Connect both devices to the same Wi-Fi network.
-4. Open **SFTV** on your phone, choose **Send**, and pick `app-release.apk`.
-5. Open **SFTV** on your TV, choose **Receive**. The file will transfer in seconds.
-6. Open your TV file manager, navigate to the `Download` folder, select `app-release.apk`, and click **Install**.
+1. Install **Send Files to TV (SFTV)** on both your TV and your phone/PC, plus a TV file manager (e.g., **CX File Explorer** or **X-plore**).
+2. Connect both devices to the same Wi-Fi network.
+3. Download **`app-release.apk`** from [Releases](https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases/latest), send it to your TV via SFTV, open it from your TV's `Download` folder, and install.
 
 ---
 
 ### Method 3: Using a USB Pen Drive
 
-For Smart TVs and TV boxes with a USB port (e.g., Mi TV, Sony Bravia, OnePlus TV, Nvidia Shield):
-
-1. Download **`app-release.apk`** from [GitHub Releases](../../releases) onto your PC or Mac.
-2. Copy the APK file to a FAT32-formatted USB flash drive.
-3. Plug the USB flash drive into your TV's USB port.
-4. Open any File Manager app on your TV, browse to your USB drive, select `app-release.apk`, and install it.
+1. Download **`app-release.apk`** from [Releases](https://github.com/credistkimi/Jio-TV-Android-Tv-App/releases/latest) onto your computer.
+2. Copy it to a FAT32-formatted USB drive and plug it into your TV.
+3. Open a File Manager on your TV, select `app-release.apk`, and install.
 
 ---
 
 ### Method 4: Using ADB (For Power Users & Developers)
 
-If you have ADB configured on your PC and ADB Debugging turned on in your TV's Developer Options:
-
 ```bash
-# 1. Connect to your TV via its local IP address (found in TV Network Settings)
+# 1. Connect to your TV via its local IP address (enable ADB Debugging in Developer Options)
 adb connect 192.168.1.xxx:5555
 
-# 2. Install the APK
+# 2. Install (or update) the APK
 adb install -r app-release.apk
 
-# 3. Launch the app directly (optional)
-adb shell monkey -p com.jio.tvplus.jio_tv_plus_flutter -c android.intent.category.LEANBACK_LAUNCHER 1
+# 3. Launch the app directly
+adb shell monkey -p com.example.android.sampletvinput -c android.intent.category.LEANBACK_LAUNCHER 1
 ```
+
+> [!NOTE]
+> The default release build uses application ID `com.example.android.sampletvinput` because retail Amazon Fire TV devices pre-whitelist that ID for native Live TV (`ProviderRegistry`) integration. Custom builds compiled with `-PAPPLICATION_ID=com.jio.tvplus.jio_tv_plus_flutter` use that package name instead.
 
 ---
 
 ## 📡 Setup Amazon Fire TV Native Live TV Guide
 
-JioTV+ integrates with the native Fire TV Channel Guide so you can browse channels directly from the Fire OS system interface:
-
-```
+```text
 Fire TV Home Screen
   └── ⚙️ Settings
         └── 📺 Live TV
@@ -179,63 +176,66 @@ Fire TV Home Screen
 ```
 
 1. Open **Settings** on your Amazon Fire TV.
-2. Select **Live TV**.
-3. Select **Sync Sources**.
-4. You will see **JioTV+** listed as an available live TV source.
-5. Click **JioTV+** and select **Sync Channels**.
-6. Once synced, press the **Guide / Live** button on your Fire TV remote (or navigate to the **Live** tab on your Fire TV Home screen) to enjoy native channel browsing with real-time EPG!
+2. Go to **Live TV** → **Sync Sources**.
+3. Select **JioTV+** and choose **Sync Channels**.
+4. Press the **Guide / Live** button on your Fire TV remote (or open the **Live** tab) to browse synced channels directly in Fire OS.
 
 ---
 
 ## 🎮 TV Remote Control Shortcuts
 
-The application is built around standard 5-way D-Pad TV remotes and supports hardware remote buttons:
-
-| Button | Action in Player / Screens |
+| Button | Action |
 | :--- | :--- |
-| **D-Pad Up / Down** | In Player: Open Quick Channel Switcher / Zap channels. In Grids: Move focus between rows. |
-| **D-Pad Left / Right** | In Player: Seek backward/forward or navigate player controls. In Guide: Scroll timeline. |
-| **Select / OK / Center** | Play/Pause stream, confirm selection, toggle player On-Screen Display (OSD). |
-| **Back / Escape** | Close player, dismiss dialogs, or return to Home Live Guide. |
-| **0 – 9 (Number Keys)** | Direct channel number dialing (jump instantly to any channel number). |
-| **🔴 Red Key (F1)** | Instant shortcut to **Live Guide (For You)**. |
-| **🟢 Green Key (F2)** | Instant shortcut to **7-Day Catch-Up TV**. |
-| **🟡 Yellow Key (F3)** | Instant toggle for **Favorites Only** filter. |
+| **D-Pad Up / Down** | Navigate rows & sections; in Player (OSD visible): **Down** opens Similar Channels browser, **Up** opens Mini-Guide (or returns to OSD controls). |
+| **D-Pad Left / Right** | Scroll channel rows, EPG timeline, or OSD controls; in Player (OSD hidden): **Left** tunes previous channel, **Right** tunes next channel. |
+| **OK / Select / Enter** | Confirm selection; in Player: toggle OSD or activate focused control / tune selected similar channel. |
+| **Back / Escape** | Dismiss Player OSD → close Player → clear Favorites filter → return to **For You**. |
+| **Channel Up / Page Up** | Tune to the previous channel during playback. |
+| **Channel Down / Page Down** | Tune to the next channel during playback. |
+| **Rewind / Fast Forward** | Seek backward / forward 30 seconds during Catch-Up playback. |
+| **0 – 9 (Number Keys)** | Direct digit entry on the TV Login / OTP screen. |
+| **🔴 Red Key (F1)** | Instant shortcut to **For You (Live Guide)**. |
+| **🟢 Green Key (F2)** | Instant shortcut to **Catch Up TV**. |
+| **🟡 Yellow Key (F3)** | Instant toggle for **Favorites** filter. |
 | **🔵 Blue Key (F4)** | Instant shortcut to **Digital TV (2D EPG Guide)**. |
 
 ---
 
 ## 🛠️ Build from Source (For Developers)
 
-If you'd like to build the project yourself or contribute:
-
 ### Prerequisites
 - **Flutter SDK**: `^3.8.1` or higher
 - **Dart SDK**: `^3.8.1`
-- **Android SDK**: `compileSdkVersion 34+`, `minSdkVersion 21`
+- **Android SDK**: `compileSdk 35`, `minSdk 21`
 - **Java Development Kit (JDK)**: OpenJDK 11 or 17
 
 ### Build Steps
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/<REPO_NAME>.git
-cd jio_tv_plus_flutter
+git clone https://github.com/credistkimi/Jio-TV-Android-Tv-App.git
+cd Jio-TV-Android-Tv-App
 
 # 2. Fetch Flutter packages
 flutter pub get
 
-# 3. Run on a connected Android TV device or emulator
+# 3. Run analyzer and unit/widget tests
+flutter analyze
+flutter test
+
+# 4. Run on a connected Android TV / Fire TV device
 flutter run -d <device_id>
 
-# 4. Build release APK
+# 5. Build universal release APK
 flutter build apk --release
 ```
 
-The compiled APK will be located at:
+The compiled APK is output to:
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
+
+To release an update compatible with the in-app updater, follow the checklist in [TV_RELEASES.md](TV_RELEASES.md).
 
 ---
 
@@ -244,31 +244,31 @@ build/app/outputs/flutter-apk/app-release.apk
 <details>
 <summary><strong>Q: Does this app require a mouse or air-remote?</strong></summary>
 
-> **No!** The UI is 100% custom-built for standard directional TV remotes (D-Pad: Up, Down, Left, Right, OK, Back). Air-mouse mode is not needed.
+> **No!** The UI is built for standard directional TV remotes (D-Pad: Up, Down, Left, Right, OK, Back). Air-mouse mode is not needed.
 </details>
 
 <details>
 <summary><strong>Q: How do I sign in on my TV?</strong></summary>
 
-> On first launch, you will see the TV Authentication screen. Enter your registered mobile number using your remote's number buttons or the on-screen TV numpad, enter the OTP received via SMS, and you're good to go. You can also explore available free channels using the **Explore as Guest** button.
+> On first launch, enter your registered mobile number using your remote's `0–9` buttons or the on-screen 3×4 TV keypad, enter the 6-digit OTP received via SMS, and you're signed in. You can also test free channels using **Explore as Guest**.
 </details>
 
 <details>
-<summary><strong>Q: Why does Fire TV show "App Not Installed" or "Parse Error"?</strong></summary>
+<summary><strong>Q: Why does Fire TV or Android TV show "App Not Installed" or block in-app updates?</strong></summary>
 
-> Ensure you have enabled **Install unknown apps** for the Downloader or File Manager app under `Settings > My Fire TV > Developer Options > Install unknown apps`. Also ensure your Fire TV is running Fire OS 5.0 (Android 5.0 Lollipop) or higher.
+> Ensure **Install unknown apps** is enabled for Downloader, your File Manager, or **JioTV+** (for OTA updates) in your TV's Settings. Also note that in-app OTA updates verify that the release APK uses the same package ID and signing certificate as the installed app.
 </details>
 
 <details>
 <summary><strong>Q: How does the local stream proxy work?</strong></summary>
 
-> Jio streams use AES-128 HLS encryption and strict CDN token requirements that prevent standard Android media players from loading playlists without dropping authentication headers. JioTV+ includes a built-in Dart `StreamProxyIO` on `127.0.0.1` that transparently handles key decryption headers and token forwarding locally on the device with near-zero CPU overhead.
+> JioTV HLS streams use AES-128 encryption and strict CDN token/header requirements. JioTV+ runs an embedded `StreamProxyIO` server on `127.0.0.1` alongside `LiveSession` token renewal so Media3 ExoPlayer can play streams, switch audio/quality tracks, and renew tokens seamlessly on-device.
 </details>
 
 <details>
 <summary><strong>Q: Can I use this on Google TV / Chromecast with Google TV?</strong></summary>
 
-> **Yes!** The app runs natively on all Android TV 5.0+ devices, including Google TV (Chromecast), Mi Box / Mi TV Stick, Sony Bravia, OnePlus TV, Realme TV, Nokia TV, and Nvidia Shield.
+> **Yes!** The app runs on Android TV 5.0+ (API 21+) devices, including Google TV, Chromecast with Google TV, Amazon Fire TV Stick, Mi Box / Mi TV Stick, Sony Bravia, OnePlus TV, and Nvidia Shield.
 </details>
 
 ---
@@ -284,6 +284,5 @@ build/app/outputs/flutter-apk/app-release.apk
 ---
 
 <p align="center">
-  Made with ❤️ for Android TV & Fire TV users. If you find this project helpful, please consider starring ⭐ the repository!
+  Made with ❤️ for Android TV & Fire TV users. If you find this project helpful, please consider starring ⭐ <a href="https://github.com/credistkimi/Jio-TV-Android-Tv-App">the repository</a>!
 </p>
-

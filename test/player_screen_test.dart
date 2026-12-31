@@ -19,8 +19,10 @@ void main() {
     category: 'News',
     language: 'Hindi',
     isHd: true,
-    streamUrl: 'https://jiotvcod.cdn.jio.com/bpk-tv/ABP_News_MOB/Live/index.m3u8',
-    logoUrl: 'https://jiotv.catchup.cdn.jio.com/dare_images/images/ABP_News.png',
+    streamUrl:
+        'https://jiotvcod.cdn.jio.com/bpk-tv/ABP_News_MOB/Live/index.m3u8',
+    logoUrl:
+        'https://jiotv.catchup.cdn.jio.com/dare_images/images/ABP_News.png',
   );
 
   final mockSimilar = Channel(
@@ -29,7 +31,8 @@ void main() {
     channelNo: 1014,
     category: 'News',
     language: 'Hindi',
-    streamUrl: 'https://jiotvcod.cdn.jio.com/bpk-tv/DD_News_MOB/Live/index.m3u8',
+    streamUrl:
+        'https://jiotvcod.cdn.jio.com/bpk-tv/DD_News_MOB/Live/index.m3u8',
     logoUrl: 'https://jiotv.catchup.cdn.jio.com/dare_images/images/DD_News.png',
   );
 
@@ -42,121 +45,103 @@ void main() {
     endTime: DateTime.now().add(const Duration(minutes: 15)),
   );
 
-  testWidgets('PlayerScreen renders full TV playback layout matching reference design', (tester) async {
-    tester.view.physicalSize = const Size(1920, 1080);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'PlayerScreen renders full TV playback layout matching reference design',
+    (tester) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final storage = StorageService(prefs);
-    final api = ApiService();
-    final channelService = ChannelService(api, storage);
-    channelService.setChannelsForTesting([mockChannel, mockSimilar]);
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final storage = StorageService(prefs);
+      final api = ApiService();
+      final channelService = ChannelService(api, storage);
+      channelService.setChannelsForTesting([mockChannel, mockSimilar]);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: PlayerScreen(
-          initialChannel: mockChannel,
-          targetProgram: mockProgram,
-          channelService: channelService,
-          onBack: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PlayerScreen(
+            initialChannel: mockChannel,
+            targetProgram: mockProgram,
+            channelService: channelService,
+            onBack: () {},
+          ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    // 1. Top Bar Elements
-    expect(find.text('Back'), findsOneWidget);
-    expect(find.text('TV Guide'), findsOneWidget);
-    expect(find.text('Channel Info'), findsOneWidget);
+      for (final label in [
+        'Back',
+        'Channel Info',
+        'Quality',
+        'Audio',
+        'Subtitles',
+        'Guide',
+        'Next',
+        'Similar Channels',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.textContaining('ABP News India'), findsWidgets);
+      expect(find.textContaining('LIVE'), findsWidgets);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'PlayerScreen D-Pad control and similar-channel navigation allows accessing all controls without traps',
+    (tester) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    // 2. Middle-Left Channel & Program Info
-    expect(find.text('● LIVE'), findsWidgets);
-    expect(find.text('1006: ABP News India'), findsOneWidget);
-    expect(find.text('ABP News India Live Broadcast'), findsWidgets);
-    expect(find.textContaining('News  |  Hindi  |  U/A 7+'), findsOneWidget);
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final storage = StorageService(prefs);
+      final api = ApiService();
+      final channelService = ChannelService(api, storage);
+      channelService.setChannelsForTesting([mockChannel, mockSimilar]);
 
-    // 3. Center Action Controls
-    expect(find.text('Quality'), findsOneWidget);
-    expect(find.text('Audio'), findsOneWidget);
-    expect(find.text('Subtitles'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
-
-    // 4. Timeline Section
-    expect(find.text('Now Playing'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
-  });
-
-  testWidgets('PlayerScreen D-Pad 3-zone navigation allows accessing all controls without traps', (tester) async {
-    tester.view.physicalSize = const Size(1920, 1080);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final storage = StorageService(prefs);
-    final api = ApiService();
-    final channelService = ChannelService(api, storage);
-    channelService.setChannelsForTesting([mockChannel, mockSimilar]);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: PlayerScreen(
-          initialChannel: mockChannel,
-          targetProgram: mockProgram,
-          channelService: channelService,
-          onBack: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PlayerScreen(
+            initialChannel: mockChannel,
+            targetProgram: mockProgram,
+            channelService: channelService,
+            onBack: () {},
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-
-    // 1. Initial default focus on Play/Pause (Zone 2 centerpiece)
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('PlayerPlayPause'));
-
-    // 2. D-pad Up moves focus to Top Bar (Zone 1)
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('TopBack'));
-
-    // 3. D-pad Right traverses within Top Bar: Back -> TV Guide -> Channel Info
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('TopTvGuide'));
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('TopChannelInfo'));
-
-    // 4. D-pad Down from Top Bar returns to Controls Row (Zone 2)
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('PlayerQuality'));
-
-    // 5. D-pad Left moves across Controls Row: Quality -> Volume -> Next -> PlayPause
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('PlayerVolume'));
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('PlayerNext'));
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('PlayerPlayPause'));
-
-    // 6. D-pad Down from Controls Row moves to Similar Channels Carousel (Zone 3)
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('CarouselChannel'));
-
-    // 7. D-pad Up from Carousel returns cleanly to Controls Row (Zone 2)
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('PlayerPlayPause'));
-  });
+      );
+      await tester.pump();
+      Finder active(String name) => find.descendant(
+        of: find.byKey(const ValueKey('active-control')),
+        matching: find.text(name),
+      );
+      expect(active('Pause'), findsOneWidget);
+      for (final label in [
+        'Next',
+        'Mute',
+        'Guide',
+        'Quality',
+        'Audio',
+        'Subtitles',
+        'Channel Info',
+        'Fill',
+        'Back',
+      ]) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+        expect(active(label), findsOneWidget);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('active-similar')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(active('Back'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

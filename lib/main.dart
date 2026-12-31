@@ -1,3 +1,5 @@
+import 'services/tv_media.dart';
+import 'services/tv_updates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'models/channel.dart';
@@ -19,6 +21,7 @@ import 'widgets/tv_nav_bar.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  TvMedia.register();
 
   // Force TV landscape orientation
   await SystemChrome.setPreferredOrientations([
@@ -125,6 +128,7 @@ class _TvMainControllerState extends State<TvMainController> {
     // Auto-sync channels to Fire TV Live Guide after launch
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndSyncFireTv();
+      TvUpdates.check(context, silent:true, playing:()=>_isPlayerOpen);
     });
 
     final token = widget.storageService.getSsoToken();
@@ -172,6 +176,7 @@ class _TvMainControllerState extends State<TvMainController> {
   }
 
   void _openPlayer(Channel channel, [Program? program]) {
+    widget.channelService.tuneChannel(channel);
     setState(() {
       _playerChannel = channel;
       _playerProgram = program;
@@ -253,7 +258,7 @@ class _TvMainControllerState extends State<TvMainController> {
     return PopScope(
       canPop: canPopNow,
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
+        if (didPop || _isPlayerOpen) return;
         _handleBackNavigation();
       },
       child: KeyboardListener(
@@ -266,6 +271,12 @@ class _TvMainControllerState extends State<TvMainController> {
         ),
       ),
     );
+  }
+
+  void _navigate(TvNavDestination dest) {
+    final favorites = dest == TvNavDestination.favorites;
+    if (widget.channelService.filterOnlyFavorites != favorites) widget.channelService.toggleFavoritesFilter();
+    setState(()=>_currentScreen = favorites ? TvNavDestination.liveGuide : dest);
   }
 
   Widget _buildActiveScreen() {
@@ -285,8 +296,10 @@ class _TvMainControllerState extends State<TvMainController> {
     // 1. Fullscreen Player has highest presentation priority
     if (_isPlayerOpen && _playerChannel != null) {
       return PlayerScreen(
+        key: ValueKey(_playerChannel!.channelId),
         initialChannel: _playerChannel!,
         targetProgram: _playerProgram,
+        quality:widget.storageService.getPreferredQuality(),
         channelService: widget.channelService,
         onBack: _closePlayer,
       );
@@ -335,14 +348,7 @@ class _TvMainControllerState extends State<TvMainController> {
         channelService: widget.channelService,
         onPlayProgram: (ch, prog) => _openPlayer(ch, prog),
         onBack: () => setState(() => _currentScreen = TvNavDestination.liveGuide),
-        onNavigate: (dest) {
-          if (dest == TvNavDestination.favorites) {
-            widget.channelService.toggleFavoritesFilter();
-            setState(() => _currentScreen = TvNavDestination.liveGuide);
-          } else {
-            setState(() => _currentScreen = dest);
-          }
-        },
+        onNavigate: _navigate,
       );
     }
 
@@ -352,14 +358,7 @@ class _TvMainControllerState extends State<TvMainController> {
         channelService: widget.channelService,
         onPlayProgram: (ch, prog) => _openPlayer(ch, prog),
         onBack: () => setState(() => _currentScreen = TvNavDestination.liveGuide),
-        onNavigate: (dest) {
-          if (dest == TvNavDestination.favorites) {
-            widget.channelService.toggleFavoritesFilter();
-            setState(() => _currentScreen = TvNavDestination.liveGuide);
-          } else {
-            setState(() => _currentScreen = dest);
-          }
-        },
+        onNavigate: _navigate,
       );
     }
 
@@ -368,14 +367,7 @@ class _TvMainControllerState extends State<TvMainController> {
       channelService: widget.channelService,
       storageService: widget.storageService,
       onOpenPlayer: (ch) => _openPlayer(ch),
-      onNavigate: (dest) {
-        if (dest == TvNavDestination.favorites) {
-          widget.channelService.toggleFavoritesFilter();
-          setState(() => _currentScreen = TvNavDestination.liveGuide);
-        } else {
-          setState(() => _currentScreen = dest);
-        }
-      },
-    );
+      onNavigate: _navigate,
+      );
   }
 }
